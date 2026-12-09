@@ -1,13 +1,6 @@
 <!doctype html>
 <html lang="en">
- <head>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PJLMP3ZF"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-  <meta charset="utf-8">
+ <head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MarketMind — Financial intelligence for multi-store Etsy sellers</title>
   <meta name="description" content="MarketMind unifies orders, Etsy fees, ad spend, shipping, and product costs across multiple Etsy shops so you can see your true net profit and test pricing scenarios.">
@@ -843,7 +836,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
        <h1>Test prices and discounts <em>before you change them on Etsy.</em></h1>
        <p class="sub">Estimate your break-even price and net margin using your product costs, shipping costs, and applicable Etsy fees.</p>
        <div class="cta-row">
-        <a class="btn btn-em btn-lg" href="#simulator">Try the Pricing Simulator <i data-i="arrow"></i></a>
+        <a class="btn btn-em btn-lg" href="/demo.html">Try the Pricing Simulator <i data-i="arrow"></i></a>
        </div>
        <p style="margin-top:18px;font-size:14px;color:var(--mute-d)">Each result is a pricing scenario to review before you change anything in Etsy.</p>
       </div>
@@ -976,7 +969,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
         <h2>Check your margins <span>before every price change.</span></h2>
        </div>
        <div class="cta-row">
-        <a class="btn btn-em btn-lg" href="#simulator">Try the Pricing Simulator</a>
+        <a class="btn btn-em btn-lg" href="/demo.html">Try the Pricing Simulator</a>
        </div>
       </div>
      </div>
@@ -1264,7 +1257,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
         <h3>Starter</h3>
         <div class="for">For sellers with a single Etsy shop</div>
         <div class="tbd">Pricing at launch</div>
-        <a class="btn btn-ghost" href="#simulator">Explore the Demo</a>
+        <a class="btn btn-ghost" href="/demo.html">Explore the Demo</a>
         <ul>
          <li><i data-i="check"></i>Profitability Intelligence</li>
          <li><i data-i="check"></i>Cost &amp; Pricing Intelligence</li>
@@ -1276,7 +1269,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
         <h3>Growth</h3>
         <div class="for">For sellers running several Etsy shops</div>
         <div class="tbd">Pricing at launch</div>
-        <a class="btn btn-em" href="#simulator">Explore the Demo</a>
+        <a class="btn btn-em" href="/demo.html">Explore the Demo</a>
         <ul>
          <li><i data-i="check"></i>Everything in Starter</li>
          <li><i data-i="check"></i>Consolidated view across shops</li>
@@ -1287,7 +1280,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
         <h3>Scale</h3>
         <div class="for">For high-volume brands and agencies</div>
         <div class="tbd">Pricing at launch</div>
-        <a class="btn btn-navy" href="#simulator">Explore the Demo</a>
+        <a class="btn btn-navy" href="/demo.html">Explore the Demo</a>
         <ul>
          <li><i data-i="check"></i>Everything in Growth</li>
          <li><i data-i="check"></i>Designed for larger catalogs and more shops</li>
@@ -1394,7 +1387,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
            <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
           <div>
-           <b>Want to see it first?</b> <a href="#simulator" style="color:var(--ind);font-weight:600">Try the pricing simulator</a>, no account needed.
+           <b>Want to see it first?</b> <a href="/demo.html" style="color:var(--ind);font-weight:600">Try the pricing simulator</a>, no account needed.
           </div>
          </li>
         </ul>
@@ -1434,7 +1427,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
      </div>
      <div>
       <h5>Product</h5>
-      <a href="#pricing">Plans &amp; Pricing</a><a href="#how">How It Works</a><a href="#simulator">Explore the Demo</a><a href="#contact">Contact</a>
+      <a href="#pricing">Plans &amp; Pricing</a><a href="#how">How It Works</a><a href="/demo.html">Explore the Demo</a><a href="#contact">Contact</a>
      </div>
      <div id="footAcct"></div>
     </div>
@@ -1466,7 +1459,7 @@ const ext=u=>`href="${u}" target="_blank" rel="noopener"`;
 /* ===== CTAs ===== */
 function ctaRow(kind){
   const lg=kind==='hero'||kind==='banner';
-  let h=`<a class="btn btn-em ${lg?'btn-lg':''}" href="#simulator">Explore the Demo ${svg('arrow','width="18" height="18"')}</a>`;
+  let h=`<a class="btn btn-em ${lg?'btn-lg':''}" href="/demo.html">Explore the Demo ${svg('arrow','width="18" height="18"')}</a>`;
   if(CONFIG.earlyAccessUrl) h+=`<a class="btn btn-ghost-d ${lg?'btn-lg':''}" ${ext(CONFIG.earlyAccessUrl)}>Request Early Access</a>`;
   else if(kind==='hero') h+=`<a class="btn btn-ghost-d btn-lg" href="#how">How It Works</a>`;
   if(kind==='banner'&&CONFIG.appLoginUrl) h+=`<a class="btn btn-ghost-d btn-lg" ${ext(CONFIG.appLoginUrl)}>App Login</a>`;
@@ -1475,7 +1468,7 @@ function ctaRow(kind){
 document.querySelectorAll('[data-cta]').forEach(e=>e.innerHTML=ctaRow(e.dataset.cta));
 
 const MODS=[['profitability','Profitability Intelligence','Which shops, products and orders make money','chart','em'],['cost','Cost & Pricing Intelligence','Test prices and discounts before you change them','tag','ind'],['risk','Risk & Margin Guard','Shipping cost exceptions to review','shield','cor'],['market','Market Intelligence','Demand and price context','trend','amb',1]];
-const navR=(CONFIG.appLoginUrl?`<a class="btn btn-ghost-d btn-sm" ${ext(CONFIG.appLoginUrl)}>App Login</a>`:'')+(CONFIG.earlyAccessUrl?`<a class="btn btn-ghost-d btn-sm" ${ext(CONFIG.earlyAccessUrl)}>Request Early Access</a>`:'')+`<a class="btn btn-em btn-sm" href="#simulator">Explore the Demo</a>`;
+const navR=(CONFIG.appLoginUrl?`<a class="btn btn-ghost-d btn-sm" ${ext(CONFIG.appLoginUrl)}>App Login</a>`:'')+(CONFIG.earlyAccessUrl?`<a class="btn btn-ghost-d btn-sm" ${ext(CONFIG.earlyAccessUrl)}>Request Early Access</a>`:'')+`<a class="btn btn-em btn-sm" href="/demo.html">Explore the Demo</a>`;
 document.getElementById('nav').innerHTML=`<header class="nav"><div class="wrap nav-in">
 <a href="#home" class="logo">${LOGO}</a>
 <nav class="nav-links"><div class="dd" id="dd"><button id="ddBtn">Modules ${svg('chev','width="15" height="15"')}</button><div class="dd-menu">${MODS.map(m=>`<a href="#${m[0]}"><div class="ico ${m[4]}">${svg(m[3])}</div><div><b>${m[1]}${m[5]?' <span class="tag-prev">Preview</span>':''}</b><span>${m[2]}</span></div></a>`).join('')}</div></div>
@@ -1486,7 +1479,7 @@ document.getElementById('nav').innerHTML=`<header class="nav"><div class="wrap n
 document.querySelectorAll('.foot .logo').forEach(e=>e.innerHTML=LOGO);
 footAcct.innerHTML=(CONFIG.appLoginUrl||CONFIG.earlyAccessUrl)
   ?`<h5>Account</h5>${CONFIG.appLoginUrl?`<a ${ext(CONFIG.appLoginUrl)}>App Login</a>`:''}${CONFIG.earlyAccessUrl?`<a ${ext(CONFIG.earlyAccessUrl)}>Request Early Access</a>`:''}`
-  :`<h5>Try it</h5><a href="#simulator">Pricing Simulator</a><a href="#discounts">Discount Scenarios</a><a href="#matrix-sec">Decision Matrix</a>`;
+  :`<h5>Try it</h5><a href="/demo.html">Pricing Simulator</a><a href="#discounts">Discount Scenarios</a><a href="#matrix-sec">Decision Matrix</a>`;
 document.querySelectorAll('i[data-i]').forEach(e=>e.outerHTML=svg(e.dataset.i,e.getAttribute('style')?`style="${e.getAttribute('style')}"`:''));
 document.querySelectorAll('.btn svg,.link svg').forEach(s=>{s.style.width='18px';s.style.height='18px'});
 document.querySelector('[data-page=cost] .alt.rev').id='discounts';
