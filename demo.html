@@ -820,10 +820,16 @@
 
       <!-- 3. FINANCIAL DRILL-DOWN -->
       <section id="tab-drilldown" class="tab-panel">
-        <div class="section-header">
-          <span class="eyebrow ind">Ledger Traceability</span>
-          <h2>Financial Drill-Down</h2>
-          <p>Follow each order amount back to its source transaction. Actual and allocated costs are separated.</p>
+        <div class="section-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+          <div>
+            <span class="eyebrow ind">Ledger Traceability</span>
+            <h2 id="drilldown-heading">Financial Drill-Down — All Shops</h2>
+            <p>Follow each order amount back to its source transaction. Actual and allocated costs are separated.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label for="drilldown-order-select" style="font-size:13px;font-weight:600;color:var(--ink2);">Inspect order:</label>
+            <select id="drilldown-order-select" class="shop-select" onchange="selectDrilldownOrder(this.value)"></select>
+          </div>
         </div>
 
         <div class="card" style="margin-bottom:18px;" id="drilldown-header-card"></div>
@@ -985,12 +991,12 @@
     });
 
     const ordersState = [
-      { id: "#4203", shopId: 0, date: "Last 30d · #1", product: "Linen apron", variant: "Size M · Natural", sku: "LL-APR-M", buyer: "ClaraVance", rev: 42.00, fees: 4.44, ship: 7.80, cogs: 10.90, mkt: 4.15, status: "COMPLETE" },
-      { id: "#4197", shopId: 0, date: "Last 30d · #2", product: "Tea towel set x2", variant: "Sage & Oat", sku: "LL-TWL-02", buyer: "LiamHart", rev: 34.00, fees: 3.68, ship: 6.40, cogs: 9.80, mkt: 3.90, status: "COMPLETE" },
-      { id: "#4812", shopId: 1, date: "Last 30d · #3", product: "Pressed fern print A3", variant: "Unframed Matte", sku: "PF-FRN-A3", buyer: "MayaLin", rev: 28.00, fees: 3.11, ship: null, cogs: 4.80, mkt: 3.63, status: "PARTIAL" },
-      { id: "#4809", shopId: 1, date: "Last 30d · #4", product: "Botanical card pack", variant: "Set of 8", sku: "PF-CRD-08", buyer: "ElenaR", rev: 18.00, fees: 2.16, ship: 3.20, cogs: 5.40, mkt: 7.58, status: "COMPLETE" },
-      { id: "#2314", shopId: 2, date: "Last 30d · #5", product: "Ceramic mug set", variant: "Speckled Glaze x2", sku: "CK-MUG-02", buyer: "SophieK", rev: 46.00, fees: 4.82, ship: 10.50, cogs: 11.40, mkt: 4.80, status: "COMPLETE" },
-      { id: "#2309", shopId: 2, date: "Last 30d · #6", product: "Copper spoon set", variant: "Hammered Finish", sku: "CK-SPN-04", buyer: "NoahB", rev: 44.00, fees: 4.63, ship: 6.20, cogs: null, mkt: 4.50, status: "INSUFFICIENT" }
+      { id: "#4203", shopId: 0, date: "Last 30d · #1", product: "Linen apron", variant: "Size M · Natural", sku: "LL-APR-M", buyer: "ClaraVance", txnId: "LL-88412A", rev: 42.00, fees: 4.44, ship: 7.80, cogs: 10.90, mkt: 4.15, status: "COMPLETE" },
+      { id: "#4197", shopId: 0, date: "Last 30d · #2", product: "Tea towel set x2", variant: "Sage & Oat", sku: "LL-TWL-02", buyer: "LiamHart", txnId: "LL-88390C", rev: 34.00, fees: 3.68, ship: 6.40, cogs: 9.80, mkt: 3.90, status: "COMPLETE" },
+      { id: "#4812", shopId: 1, date: "Last 30d · #3", product: "Pressed fern print A3", variant: "Unframed Matte", sku: "PF-FRN-A3", buyer: "MayaLin", txnId: "PF-55109E", rev: 28.00, fees: 3.11, ship: null, cogs: 4.80, mkt: 3.63, status: "PARTIAL" },
+      { id: "#4809", shopId: 1, date: "Last 30d · #4", product: "Botanical card pack", variant: "Set of 8", sku: "PF-CRD-08", buyer: "ElenaR", txnId: "PF-55084B", rev: 18.00, fees: 2.16, ship: 3.20, cogs: 5.40, mkt: 7.58, status: "COMPLETE" },
+      { id: "#2314", shopId: 2, date: "Last 30d · #5", product: "Ceramic mug set", variant: "Speckled Glaze x2", sku: "CK-MUG-02", buyer: "SophieK", txnId: "CK-19204D", rev: 46.00, fees: 4.82, ship: 10.50, cogs: 11.40, mkt: 4.80, status: "COMPLETE" },
+      { id: "#2309", shopId: 2, date: "Last 30d · #6", product: "Copper spoon set", variant: "Hammered Finish", sku: "CK-SPN-04", buyer: "NoahB", txnId: "CK-19188F", rev: 44.00, fees: 4.63, ship: 6.20, cogs: null, mkt: 4.50, status: "INSUFFICIENT" }
     ];
 
     let activeShop = "all"; // 'all', '0', '1', '2'
@@ -1008,6 +1014,9 @@
     function switchTab(tabName) {
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabName));
+      if (tabName === "drilldown") {
+        renderDrilldown();
+      }
     }
 
     // Shop Selector Sync (Topbar + Sidebar + Shop Cards)
@@ -1019,9 +1028,25 @@
       activeShop = sel;
       document.querySelectorAll("#shopSeg button").forEach(b => b.classList.toggle("on", b.dataset.s === sel));
       document.querySelectorAll("[data-shop-side]").forEach(el => el.classList.toggle("active", el.dataset.shopSide === sel));
+
+      // Keep selectedOrderId aligned with active shop filter
+      if (activeShop !== "all") {
+        const current = ordersState.find(x => x.id === selectedOrderId);
+        if (!current || current.shopId !== +activeShop) {
+          const firstShopOrder = ordersState.find(x => x.shopId === +activeShop);
+          if (firstShopOrder) selectedOrderId = firstShopOrder.id;
+        }
+      }
+
       renderDashboard();
       renderOrdersTable();
+      renderDrilldown();
       renderReconciliation();
+    }
+
+    function selectDrilldownOrder(orderId) {
+      selectedOrderId = orderId;
+      renderDrilldown();
     }
 
     function getAggData(sel) {
@@ -1155,12 +1180,37 @@
 
     function openDrilldown(orderId) {
       selectedOrderId = orderId;
+      const targetOrder = ordersState.find(x => x.id === orderId);
+      // If activeShop filters out this order, switch view to all shops so selector stays consistent
+      if (targetOrder && activeShop !== "all" && targetOrder.shopId !== +activeShop) {
+        activeShop = "all";
+        document.querySelectorAll("#shopSeg button").forEach(b => b.classList.toggle("on", b.dataset.s === "all"));
+        document.querySelectorAll("[data-shop-side]").forEach(el => el.classList.toggle("active", el.dataset.shopSide === "all"));
+        renderDashboard();
+        renderOrdersTable();
+        renderReconciliation();
+      }
       renderDrilldown();
       switchTab("drilldown");
     }
 
     function renderDrilldown() {
-      const o = ordersState.find(x => x.id === selectedOrderId) || ordersState[0];
+      const shopLabel = activeShop === "all" ? "All Shops" : SHOPS[+activeShop].name;
+      document.getElementById("drilldown-heading").textContent = "Financial Drill-Down — " + shopLabel;
+
+      const availableOrders = ordersState.filter(o => activeShop === "all" || o.shopId === +activeShop);
+      let o = availableOrders.find(x => x.id === selectedOrderId);
+      if (!o && availableOrders.length > 0) {
+        o = availableOrders[0];
+        selectedOrderId = o.id;
+      }
+
+      const orderSelect = document.getElementById("drilldown-order-select");
+      orderSelect.innerHTML = availableOrders.map(item => {
+        const s = SHOPS[item.shopId];
+        return `<option value="${item.id}" ${item.id === o.id ? "selected" : ""}>${s.name} · ${item.id} — ${item.product} ($${item.rev.toFixed(2)})</option>`;
+      }).join("");
+
       const shop = SHOPS[o.shopId];
       const shipVal = o.ship !== null ? o.ship : 0;
       const cogsVal = o.cogs !== null ? o.cogs : 0;
@@ -1188,11 +1238,11 @@
       `;
 
       const events = [
-        { date: o.date, name: "Order Payment", src: `${shop.name} Order Payment (Txn ID: 3F2A1B)`, type: "Revenue", amt: o.rev },
+        { date: o.date, name: "Order Payment", src: `${shop.name} Order Payment (Txn ID: ${o.txnId})`, type: "Revenue", amt: o.rev },
         { date: o.date, name: "Etsy Fees (Transaction + Processing + Listing)", src: `${shop.name} Payment Account`, type: "Actual Cost", amt: -o.fees },
-        { date: o.date, name: "Product Cost (COGS)", src: o.cogs !== null ? "Variation Cost Catalog" : "Missing Cost Input", type: "Actual Cost", amt: o.cogs !== null ? -o.cogs : 0 },
+        { date: o.date, name: "Product Cost (COGS)", src: o.cogs !== null ? `${shop.name} Variation Cost Catalog` : "Missing Cost Input", type: "Actual Cost", amt: o.cogs !== null ? -o.cogs : 0 },
         { date: o.date, name: "Shipping Label", src: o.ship !== null ? "Etsy Shipping Label" : "Pending Label Cost", type: "Actual Cost", amt: o.ship !== null ? -o.ship : 0 },
-        { date: o.date, name: "Allocated Ad Spend", src: "Eligible Order Allocation", type: "Allocated Cost", amt: -o.mkt }
+        { date: o.date, name: "Allocated Ad Spend", src: `${shop.name} Eligible Order Allocation`, type: "Allocated Cost", amt: -o.mkt }
       ];
 
       document.getElementById("drilldown-tbody").innerHTML = events.map(e => `
