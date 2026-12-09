@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarketMind Interactive Demo — Willow &amp; Bloom</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #133144;
+      --accent: #2a9d8f;
+      --accent-soft: #e6f6f4;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Top Demo Banner */
+    .demo-banner {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .demo-banner strong { color: #7dd3fc; }
+    .demo-cta {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .demo-cta:hover { opacity: 0.92; }
+
+    /* App Layout */
+    .app-shell { display: flex; flex: 1; }
+    .sidebar {
+      width: 240px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .brand { padding: 0 10px 18px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .brand h1 { font-size: 18px; color: var(--primary); font-weight: 700; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #334155;
+      cursor: pointer;
+      margin-bottom: 4px;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-btn:hover { background: #f1f5f9; }
+    .nav-btn.active { background: var(--accent-soft); color: var(--primary); font-weight: 600; }
+    .badge-pill { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: var(--warning-soft); color: var(--warning); font-weight: 600; }
+
+    .sidebar-footer { border-top: 1px solid var(--border); padding-top: 14px; font-size: 12px; color: var(--muted); }
+    .user-chip { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; }
+
+    /* Main Content */
+    .main { flex: 1; padding: 24px 32px; max-width: 1280px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .shop-meta { display: flex; align-items: center; gap: 14px; font-size: 13px; }
+    .shop-select { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-weight: 600; color: var(--primary); background: #fff; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; margin-right: 5px; }
+
+    .section-header { margin-bottom: 18px; }
+    .section-header h2 { font-size: 22px; color: var(--primary); margin-bottom: 4px; }
+    .section-header p { font-size: 13px; color: var(--muted); }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .kpi-title { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 6px; }
+    .kpi-val { font-size: 24px; font-weight: 700; color: var(--primary); }
+    .kpi-delta { font-size: 12px; color: var(--success); font-weight: 600; margin-top: 4px; }
+
+    /* Tables & Badges */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; background: #f8fafc; }
+    tr:hover td { background: #f8fafc; }
+    .status-badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .st-COMPLETE { background: var(--success-soft); color: var(--success); }
+    .st-PARTIAL { background: var(--warning-soft); color: var(--warning); }
+    .st-INSUFFICIENT { background: var(--danger-soft); color: var(--danger); }
+
+    .btn-sm {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--primary);
+    }
+    .btn-sm:hover { background: #f1f5f9; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Two Column Layouts */
+    .two-col { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; margin-bottom: 20px; }
+    .sim-grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
+    .input-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 13px; }
+    .input-row input { width: 100px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; text-align: right; font-weight: 600; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .bar-row { margin-bottom: 12px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+
+    .finding-item { padding: 12px; border-left: 3px solid var(--accent); background: #f8fafc; border-radius: 6px; margin-bottom: 10px; }
+    .finding-item.warning { border-left-color: var(--warning); }
+    .finding-item h4 { font-size: 13px; margin-bottom: 3px; }
+    .finding-item p { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Sandbox Banner -->
+  <div class="demo-banner">
+    <div>
+      <strong>INTERACTIVE DEMO SANDBOX</strong> &mdash; Exploring synthetic shop data for <strong>Willow &amp; Bloom</strong>. Test missing-cost fixes, order drill-downs, and pricing scenarios.
+    </div>
+    <a href="/#early-access" class="demo-cta">Connect Your Real Etsy Shop &rarr;</a>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <h1>MarketMind</h1>
+          <span>for Etsy Sellers</span>
+        </div>
+        <button class="nav-btn active" data-tab="dashboard">Executive Dashboard</button>
+        <button class="nav-btn" data-tab="orders">Orders &amp; Profitability</button>
+        <button class="nav-btn" data-tab="drilldown">Financial Drill-Down</button>
+        <button class="nav-btn" data-tab="reconciliation">
+          Reconciliation &amp; Quality
+          <span class="badge-pill" id="issue-counter">2</span>
+        </button>
+        <button class="nav-btn" data-tab="pricing">Pricing &amp; What-If</button>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="avatar">JS</div>
+          <div>
+            <strong style="color:var(--text);display:block;">Jane Smith</strong>
+            <span>Multi-Shop Plan (Demo)</span>
+          </div>
+        </div>
+        <div>Smarter decisions for a brighter shop.</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <!-- Top Context Bar -->
+      <div class="topbar">
+        <div class="shop-meta">
+          <label>Shop:</label>
+          <select class="shop-select" id="shop-selector" onchange="handleShopChange(this.value)">
+            <option value="willow">Willow &amp; Bloom (Active Demo)</option>
+            <option value="locked">+ Second Shop Portfolio (Available in Full Version)</option>
+          </select>
+          <span><strong>Date range:</strong> Jun 1, 2024 – Jun 30, 2024</span>
+          <span><strong>Currency:</strong> USD ($)</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">
+          <span class="live-dot"></span>Data refreshed 12 minutes ago
+        </div>
+      </div>
+
+      <!-- 1. EXECUTIVE DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="section-header">
+          <h2>Executive Dashboard</h2>
+          <p>Illustrative financial data (USD). Calculation status shown for every metric.</p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card"><div class="kpi-title">Total Orders</div><div class="kpi-val">328</div><div class="kpi-delta">▲ +12% vs prev</div></div>
+          <div class="card"><div class="kpi-title">Total Revenue</div><div class="kpi-val">$12,642</div><div class="kpi-delta">▲ +14% vs prev</div></div>
+          <div class="card"><div class="kpi-title">Etsy Fees</div><div class="kpi-val">$2,104</div><div class="kpi-delta" style="color:var(--warning);">▲ +6% vs prev</div></div>
+          <div class="card"><div class="kpi-title">Total Costs</div><div class="kpi-val">$4,268</div><div class="kpi-delta">▲ +2% vs prev</div></div>
+          <div class="card"><div class="kpi-title">Net Profit</div><div class="kpi-val" id="dash-net-profit">$6,270.00</div><div class="kpi-delta">▲ +18% vs prev</div></div>
+          <div class="card"><div class="kpi-title">Profit Margin</div><div class="kpi-val" id="dash-margin">49.6%</div><div class="kpi-delta">▲ +4.2 pp</div></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:14px;">Cost Breakdown ($4,268 Total)</h3>
+            <div class="bar-row"><div class="bar-label"><span>Materials</span><strong>$1,620 (38%)</strong></div><div class="bar-track"><div class="bar-fill" style="width:38%"></div></div></div>
+            <div class="bar-row"><div class="bar-label"><span>Packaging</span><strong>$812 (19%)</strong></div><div class="bar-track"><div class="bar-fill" style="width:19%"></div></div></div>
+            <div class="bar-row"><div class="bar-label"><span>Shipping</span><strong>$684 (16%)</strong></div><div class="bar-track"><div class="bar-fill" style="width:16%"></div></div></div>
+            <div class="bar-row"><div class="bar-label"><span>Etsy Fees (Allocated)</span><strong>$552 (13%)</strong></div><div class="bar-track"><div class="bar-fill" style="width:13%"></div></div></div>
+            <div class="bar-row"><div class="bar-label"><span>Other / Marketing</span><strong>$600 (14%)</strong></div><div class="bar-track"><div class="bar-fill" style="width:14%"></div></div></div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:14px;">Actionable Financial Findings</h3>
+            <div class="finding-item">
+              <h4>Profitability up this period</h4>
+              <p>Net profit increased by 18% compared to the previous period.</p>
+            </div>
+            <div class="finding-item warning">
+              <h4>Material costs are rising</h4>
+              <p>Material costs increased by 6%. Review suppliers or explore bulk buying.</p>
+            </div>
+            <div class="finding-item warning">
+              <h4>Missing cost components detected</h4>
+              <p>2 sample orders have incomplete costs. Fix them in Reconciliation &amp; Quality.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ORDERS & PROFITABILITY -->
+      <section id="tab-orders" class="tab-panel">
+        <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <h2>Orders &amp; Profitability</h2>
+            <p>Click any order to inspect its full financial event ledger in Drill-Down.</p>
+          </div>
+          <div>
+            <select id="status-filter" class="shop-select" onchange="renderOrdersTable()">
+              <option value="ALL">All Calculation Statuses</option>
+              <option value="COMPLETE">COMPLETE Only</option>
+              <option value="PARTIAL">PARTIAL Only</option>
+              <option value="INSUFFICIENT">INSUFFICIENT Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Product</th>
+                <th>Revenue</th>
+                <th>Etsy Fees</th>
+                <th>Shipping</th>
+                <th>COGS</th>
+                <th>Net Profit</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. FINANCIAL DRILL-DOWN -->
+      <section id="tab-drilldown" class="tab-panel">
+        <div class="section-header">
+          <h2>Financial Drill-Down</h2>
+          <p>Follow each order amount back to its source transaction. Actual and allocated costs are separated.</p>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;" id="drilldown-header-card"></div>
+
+        <div class="card">
+          <h3 style="font-size:15px;margin-bottom:12px;">Financial Events &amp; Source Transactions (Rule Version v2.3.1)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Financial Event</th>
+                <th>Source Transaction</th>
+                <th>Type</th>
+                <th>Amount (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="drilldown-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. RECONCILIATION & DATA QUALITY -->
+      <section id="tab-reconciliation" class="tab-panel">
+        <div class="section-header">
+          <h2>Reconciliation &amp; Data Quality</h2>
+          <p>Resolve missing cost components below to see order profitability automatically update in real time.</p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card"><div class="kpi-title">Total Transactions</div><div class="kpi-val">328</div><div class="kpi-delta">Jun 1 – Jun 30</div></div>
+          <div class="card"><div class="kpi-title">Reconciled</div><div class="kpi-val" id="rec-count">262</div><div class="kpi-delta">79.9% Matched</div></div>
+          <div class="card"><div class="kpi-title">Unreconciled</div><div class="kpi-val">46</div><div class="kpi-delta" style="color:var(--warning);">14.0% Needs review</div></div>
+          <div class="card"><div class="kpi-title">Incomplete Data</div><div class="kpi-val" id="inc-count">20</div><div class="kpi-delta" style="color:var(--danger);">Missing costs</div></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15px;margin-bottom:12px;">Interactive Data Quality Issues</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Severity</th>
+                <th>Affected Order</th>
+                <th>Issue Type</th>
+                <th>Details</th>
+                <th>Interactive Resolution</th>
+              </tr>
+            </thead>
+            <tbody id="issues-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. PRICING & WHAT-IF ANALYSIS -->
+      <section id="tab-pricing" class="tab-panel">
+        <div class="section-header">
+          <h2>Pricing &amp; What-if Analysis</h2>
+          <p>Model hypothetical pricing scenarios before updating an Etsy listing.</p>
+        </div>
+
+        <div class="sim-grid">
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:14px;">Scenario Inputs</h3>
+            <div class="input-row"><label>Selling price ($)</label><input type="number" id="in-price" value="42.00" step="0.5" oninput="recalcPricing()"></div>
+            <div class="input-row"><label>Product cost ($)</label><input type="number" id="in-cogs" value="12.00" step="0.5" oninput="recalcPricing()"></div>
+            <div class="input-row"><label>Shipping cost ($)</label><input type="number" id="in-ship" value="6.00" step="0.5" oninput="recalcPricing()"></div>
+            <div class="input-row"><label>Marketing cost ($)</label><input type="number" id="in-mkt" value="3.00" step="0.5" oninput="recalcPricing()"></div>
+            <div class="input-row"><label>Planned discount (%)</label><input type="number" id="in-disc" value="10" step="1" oninput="recalcPricing()"></div>
+            <div class="input-row"><label>Target net margin (%)</label><input type="number" id="in-target" value="20" step="1" oninput="recalcPricing()"></div>
+          </div>
+
+          <div>
+            <div class="kpi-grid">
+              <div class="card"><div class="kpi-title">Break-even Price</div><div class="kpi-val" id="out-breakeven">$24.00</div><div class="kpi-delta" style="color:var(--muted);">0% net profit</div></div>
+              <div class="card"><div class="kpi-title">Required List Price</div><div class="kpi-val" id="out-req-price">$34.43</div><div class="kpi-delta" style="color:var(--muted);">For target margin</div></div>
+              <div class="card"><div class="kpi-title">Max Safe Discount</div><div class="kpi-val" id="out-max-disc">42.9%</div><div class="kpi-delta" style="color:var(--muted);">Before loss</div></div>
+              <div class="card"><div class="kpi-title">Scenario Net Profit</div><div class="kpi-val" id="out-net-profit">$12.08</div><div class="kpi-delta" id="out-net-margin">31.9% margin</div></div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:15px;margin-bottom:12px;">Current ($38.00, 0% off) vs. Scenario Comparison</h3>
+              <table>
+                <thead>
+                  <tr><th>Metric</th><th>Current Baseline</th><th>Scenario</th><th>Difference</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Effective Selling Price</td><td>$38.00</td><td id="cmp-eff-price">$37.80</td><td id="cmp-price-diff">-$0.20</td></tr>
+                  <tr><td>Net Profit (per unit)</td><td>$12.25</td><td id="cmp-profit">$12.08</td><td id="cmp-profit-diff">-$0.17</td></tr>
+                  <tr><td>Net Margin</td><td>32.2%</td><td id="cmp-margin">31.9%</td><td id="cmp-margin-diff">-0.3 pp</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const ordersState = [
+      { id: "#11873", date: "Jun 30, 2024", product: "Botanical Art Print", variant: "11x14 in - Matte", sku: "BAP-1114", buyer: "ClaraVance", rev: 42.00, fees: 6.12, ship: 4.50, cogs: 6.50, mkt: 3.20, status: "COMPLETE" },
+      { id: "#11872", date: "Jun 30, 2024", product: "Ceramic Mug", variant: "Leaf Pattern", sku: "CM-LEAF-001", buyer: "HappyCustomer99", rev: 28.50, fees: 2.96, ship: null, cogs: 8.00, mkt: 1.30, status: "PARTIAL" },
+      { id: "#11871", date: "Jun 29, 2024", product: "Minimalist Wall Art", variant: "16x20 in - Oak", sku: "MWA-1620", buyer: "LiamHart", rev: 36.00, fees: 5.28, ship: 4.50, cogs: 7.20, mkt: 2.75, status: "COMPLETE" },
+      { id: "#11870", date: "Jun 28, 2024", product: "Stickers Set", variant: "Botanical Pack", sku: "STK-BOT-08", buyer: "MayaLin", rev: 12.00, fees: 1.76, ship: 1.25, cogs: 2.00, mkt: 0.90, status: "COMPLETE" },
+      { id: "#11868", date: "Jun 27, 2024", product: "Ceramic Planter", variant: "Terracotta Rim", sku: "CPL-TER-MD", buyer: "SophieK", rev: 26.00, fees: 3.91, ship: 5.50, cogs: null, mkt: 1.40, status: "INSUFFICIENT" },
+      { id: "#11867", date: "Jun 27, 2024", product: "Art Print Set", variant: "Set of 3 - 8x10", sku: "APS-03-810", buyer: "ElenaR", rev: 48.00, fees: 7.04, ship: 6.00, cogs: 9.50, mkt: 3.60, status: "COMPLETE" }
+    ];
+
+    let selectedOrderId = "#11872";
+    let openMissingIssues = 2;
+
+    // Navigation
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabName));
+    }
+
+    function handleShopChange(val) {
+      if (val === "locked") {
+        alert("Multi-shop portfolio consolidation is available when you connect your real Etsy shops.");
+        document.getElementById("shop-selector").value = "willow";
+      }
+    }
+
+    function renderOrdersTable() {
+      const filter = document.getElementById("status-filter").value;
+      const tbody = document.getElementById("orders-tbody");
+      tbody.innerHTML = "";
+
+      ordersState
+        .filter(o => filter === "ALL" || o.status === filter)
+        .forEach(o => {
+          const hasAll = o.ship !== null && o.cogs !== null;
+          const profit = hasAll ? (o.rev - o.fees - o.ship - o.cogs - o.mkt).toFixed(2) : "—";
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${o.id}</strong></td>
+            <td>${o.date}</td>
+            <td>${o.product}</td>
+            <td>$${o.rev.toFixed(2)}</td>
+            <td>-$${o.fees.toFixed(2)}</td>
+            <td>${o.ship !== null ? "-$" + o.ship.toFixed(2) : "<span style='color:var(--danger)'>Missing</span>"}</td>
+            <td>${o.cogs !== null ? "-$" + o.cogs.toFixed(2) : "<span style='color:var(--danger)'>Missing</span>"}</td>
+            <td><strong>${profit !== "—" ? "$" + profit : "—"}</strong></td>
+            <td><span class="status-badge st-${o.status}">${o.status}</span></td>
+            <td><button class="btn-sm" onclick="openDrilldown('${o.id}')">Drill-Down &rarr;</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+    }
+
+    function openDrilldown(orderId) {
+      selectedOrderId = orderId;
+      renderDrilldown();
+      switchTab("drilldown");
+    }
+
+    function renderDrilldown() {
+      const o = ordersState.find(x => x.id === selectedOrderId) || ordersState[1];
+      const shipVal = o.ship !== null ? o.ship : 0;
+      const cogsVal = o.cogs !== null ? o.cogs : 0;
+      const totalCosts = o.fees + shipVal + cogsVal + o.mkt;
+      const netProfit = o.rev - totalCosts;
+      const margin = ((netProfit / o.rev) * 100).toFixed(1);
+
+      document.getElementById("drilldown-header-card").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <span class="status-badge st-${o.status}" style="margin-bottom:6px;">${o.status}</span>
+            <h3 style="font-size:18px;">${o.product} &mdash; Order ${o.id}</h3>
+            <p style="font-size:12px;color:var(--muted);">Variant: ${o.variant} | SKU: ${o.sku} | Buyer: ${o.buyer}</p>
+          </div>
+          <div style="display:flex;gap:24px;text-align:right;">
+            <div><div class="kpi-title">Order Total</div><strong>$${o.rev.toFixed(2)}</strong></div>
+            <div><div class="kpi-title">Total Costs</div><strong>$${totalCosts.toFixed(2)}</strong></div>
+            <div><div class="kpi-title">Net Profit</div><strong style="color:var(--success);">$${netProfit.toFixed(2)}</strong></div>
+            <div><div class="kpi-title">Margin</div><strong>${margin}%</strong></div>
+          </div>
+        </div>
+      `;
+
+      const events = [
+        { date: o.date, name: "Order Payment", src: "Etsy Order Payment (Txn ID: 3F2A1B)", type: "Revenue", amt: o.rev },
+        { date: o.date, name: "Marketplace Fees (Transaction + Processing + VAT)", src: "Etsy Billing Ledger", type: "Actual Cost", amt: -o.fees },
+        { date: o.date, name: "Product Cost (COGS)", src: o.cogs !== null ? "Supplier Invoice (INV-7781)" : "Missing Cost Input", type: "Actual Cost", amt: o.cogs !== null ? -o.cogs : 0 },
+        { date: o.date, name: "Shipping Label", src: o.ship !== null ? "Shipping Label (Txn ID: 3F2A1F)" : "Pending Label Cost", type: "Actual Cost", amt: o.ship !== null ? -o.ship : 0 },
+        { date: o.date, name: "Marketing Allocation", src: "Ad Spend Allocation", type: "Allocated Cost", amt: -o.mkt }
+      ];
+
+      const tbody = document.getElementById("drilldown-tbody");
+      tbody.innerHTML = events.map(e => `
+        <tr>
+          <td>${e.date}</td>
+          <td>${e.name}</td>
+          <td>${e.src}</td>
+          <td>${e.type}</td>
+          <td style="font-weight:600;color:${e.amt >= 0 ? 'var(--success)' : 'var(--text)'};">
+            ${e.amt >= 0 ? "$" + e.amt.toFixed(2) : "-$" + Math.abs(e.amt).toFixed(2)}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderIssues() {
+      const tbody = document.getElementById("issues-tbody");
+      const o1 = ordersState.find(x => x.id === "#11872");
+      const o2 = ordersState.find(x => x.id === "#11868");
+
+      tbody.innerHTML = `
+        <tr>
+          <td><span class="status-badge st-${o1.ship === null ? 'INSUFFICIENT' : 'COMPLETE'}">${o1.ship === null ? 'High' : 'Resolved'}</span></td>
+          <td><strong>#11872</strong> (Ceramic Mug)</td>
+          <td>Missing cost component</td>
+          <td>${o1.ship === null ? 'No shipping cost recorded ($4.20 label pending).' : 'Shipping cost ($4.20) recorded and reconciled.'}</td>
+          <td>
+            ${o1.ship === null
+              ? `<button class="btn-sm btn-primary" onclick="fixCost('#11872', 'ship', 4.20)">Apply $4.20 Shipping</button>`
+              : `<button class="btn-sm" onclick="openDrilldown('#11872')">View Updated Order</button>`}
+          </td>
+        </tr>
+        <tr>
+          <td><span class="status-badge st-${o2.cogs === null ? 'INSUFFICIENT' : 'COMPLETE'}">${o2.cogs === null ? 'High' : 'Resolved'}</span></td>
+          <td><strong>#11868</strong> (Ceramic Planter)</td>
+          <td>Missing cost component</td>
+          <td>${o2.cogs === null ? 'No materials cost recorded ($7.50 COGS).' : 'Materials cost ($7.50) recorded and reconciled.'}</td>
+          <td>
+            ${o2.cogs === null
+              ? `<button class="btn-sm btn-primary" onclick="fixCost('#11868', 'cogs', 7.50)">Apply $7.50 COGS</button>`
+              : `<button class="btn-sm" onclick="openDrilldown('#11868')">View Updated Order</button>`}
+          </td>
+        </tr>
+      `;
+    }
+
+    function fixCost(orderId, field, amount) {
+      const order = ordersState.find(x => x.id === orderId);
+      if (!order) return;
+      order[field] = amount;
+      if (order.ship !== null && order.cogs !== null) {
+        order.status = "COMPLETE";
+      }
+      openMissingIssues = Math.max(0, openMissingIssues - 1);
+      document.getElementById("issue-counter").textContent = openMissingIssues;
+      document.getElementById("rec-count").textContent = 262 + (2 - openMissingIssues);
+      document.getElementById("inc-count").textContent = 20 - (2 - openMissingIssues);
+      renderIssues();
+      renderOrdersTable();
+      renderDrilldown();
+    }
+
+    function recalcPricing() {
+      const listPrice = parseFloat(document.getElementById("in-price").value) || 0;
+      const cogs = parseFloat(document.getElementById("in-cogs").value) || 0;
+      const ship = parseFloat(document.getElementById("in-ship").value) || 0;
+      const mkt = parseFloat(document.getElementById("in-mkt").value) || 0;
+      const discPct = parseFloat(document.getElementById("in-disc").value) || 0;
+      const targetMarginPct = parseFloat(document.getElementById("in-target").value) || 0;
+
+      const feeRate = 0.125; // ~12.5% Etsy transaction + processing + regulatory est.
+      const fixedCosts = cogs + ship + mkt;
+
+      const effectivePrice = listPrice * (1 - discPct / 100);
+      const estFees = effectivePrice * feeRate;
+      const netProfit = effectivePrice - fixedCosts - estFees;
+      const netMargin = effectivePrice > 0 ? (netProfit / effectivePrice) * 100 : 0;
+
+      const breakEvenPrice = fixedCosts / (1 - feeRate);
+      const targetDenom = 1 - feeRate - (targetMarginPct / 100);
+      const targetNetPrice = targetDenom > 0 ? fixedCosts / targetDenom : 0;
+      const requiredListPrice = (1 - discPct / 100) > 0 ? targetNetPrice / (1 - discPct / 100) : 0;
+      const maxSafeDiscount = listPrice > 0 ? Math.max(0, (1 - breakEvenPrice / listPrice) * 100) : 0;
+
+      document.getElementById("out-breakeven").textContent = "$" + breakEvenPrice.toFixed(2);
+      document.getElementById("out-req-price").textContent = "$" + requiredListPrice.toFixed(2);
+      document.getElementById("out-max-disc").textContent = maxSafeDiscount.toFixed(1) + "%";
+      document.getElementById("out-net-profit").textContent = "$" + netProfit.toFixed(2);
+      document.getElementById("out-net-margin").textContent = netMargin.toFixed(1) + "% margin";
+
+      // Baseline comparison ($38.00 list, 0% discount, $12.25 net profit, 32.2% margin)
+      const baseProfit = 12.25;
+      const baseMargin = 32.2;
+      const profitDiff = netProfit - baseProfit;
+      const marginDiff = netMargin - baseMargin;
+
+      document.getElementById("cmp-eff-price").textContent = "$" + effectivePrice.toFixed(2);
+      document.getElementById("cmp-price-diff").textContent = (effectivePrice - 38 >= 0 ? "+$" : "-$") + Math.abs(effectivePrice - 38).toFixed(2);
+      document.getElementById("cmp-profit").textContent = "$" + netProfit.toFixed(2);
+      document.getElementById("cmp-profit-diff").textContent = (profitDiff >= 0 ? "+$" : "-$") + Math.abs(profitDiff).toFixed(2);
+      document.getElementById("cmp-margin").textContent = netMargin.toFixed(1) + "%";
+      document.getElementById("cmp-margin-diff").textContent = (marginDiff >= 0 ? "+" : "") + marginDiff.toFixed(1) + " pp";
+    }
+
+    // Init
+    renderOrdersTable();
+    renderDrilldown();
+    renderIssues();
+    recalcPricing();
+  </script>
+</body>
+</html>
